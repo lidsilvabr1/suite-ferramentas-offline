@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rascunho Livre</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎨</text></svg>"><style>{margin:0;padding:0;overflow:hidden}body{background:#1e1e1e}canvas{display:block;cursor:crosshair}.bar{position:fixed;bottom:20px;right:20px;display:flex;gap:8px}button{background:#333;color:#d4d4d4;border:1px solid #555;padding:8px 14px;border-radius:6px;font-family:monospace;cursor:pointer}</style><canvas id="c"></canvas><div class="bar"><button onclick="ctx.clearRect(0,0,c.width,c.height)">Limpar</button><button onclick="s()">Salvar .png</button></div><script>let ctx=c.getContext('2d'),d=false;c.width=innerWidth;c.height=innerHeight;ctx.strokeStyle='#4ec9b0';ctx.lineWidth=3;ctx.lineCap='round';c.onmousedown=e=>{d=true;ctx.beginPath();ctx.moveTo(e.clientX,e.clientY)};c.onmousemove=e=>{if(d){ctx.lineTo(e.clientX,e.clientY);ctx.stroke()}};onmouseup=()=>d=false;function s(){let a=document.createElement('a');a.href=c.toDataURL();a.download='rascunho.png';a.click()}</script>
+</html>

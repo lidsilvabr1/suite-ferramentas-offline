@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Analisador de E-mail .eml</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📧</text></svg>">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111827;
+      color: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    main { width: min(1000px, 100%); margin: 0 auto; padding: 32px 20px 48px; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    h2 { margin: 26px 0 12px; font-size: 1.15rem; }
+    h3 { margin: 0 0 10px; font-size: 1rem; color: #c7d2e2; }
+    p { line-height: 1.55; }
+    .intro { margin: 8px 0 20px; color: #aab4c5; }
+    .notice {
+      margin-bottom: 20px; padding: 12px 14px; border: 1px solid #245b50;
+      border-radius: 10px; background: #102b29; color: #b8eee2; font-size: .92rem;
+    }
+    label { display: block; margin-bottom: 8px; font-weight: 650; }
+    textarea {
+      display: block; width: 100%; min-height: 190px; resize: vertical;
+      padding: 13px 14px; border: 1px solid #3b4658; border-radius: 10px;
+      background: #0b1220; color: #f3f4f6;
+      font: 13px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    textarea:focus, button:focus-visible, input:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    input[type="file"] { max-width: 100%; color: #cbd5e1; }
+    .file-row { margin: 14px 0; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+    button {
+      padding: 9px 14px; border: 1px solid #46546a; border-radius: 8px;
+      background: #263449; color: #f9fafb; font: inherit; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #33445e; }
+    button.primary { border-color: #2563eb; background: #1d4ed8; }
+    button.primary:hover { background: #2563eb; }
+    .error { margin: 12px 0; color: #fca5a5; }
+    .hint { color: #9caec5; font-size: .9rem; }
+    .results[hidden], .error[hidden] { display: none; }
+    .card { margin-top: 14px; padding: 14px; border: 1px solid #303b4d; border-radius: 10px; background: #182232; }
+    .summary { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .field { min-width: 0; padding: 11px; border: 1px solid #354257; border-radius: 8px; }
+    .field dt { margin-bottom: 5px; color: #9caec5; font-size: .82rem; font-weight: 650; }
+    .field dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .empty { color: #8491a5; font-style: italic; }
+    .table-wrap { overflow-x: auto; border: 1px solid #303b4d; border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 9px 11px; border-bottom: 1px solid #303b4d; vertical-align: top; overflow-wrap: anywhere; }
+    th { color: #b8c4d6; background: #182232; font-size: .84rem; }
+    tr:last-child td { border-bottom: 0; }
+    td { font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; white-space: pre-wrap; }
+    .part { margin-top: 12px; padding: 13px; border: 1px solid #354257; border-radius: 9px; background: #141e2d; }
+    .part-meta { margin: 0 0 9px; color: #9caec5; font-size: .85rem; overflow-wrap: anywhere; }
+    pre {
+      max-height: 420px; margin: 0; padding: 12px; overflow: auto; white-space: pre-wrap;
+      overflow-wrap: anywhere; border-radius: 7px; background: #0b1220;
+      color: #e5e7eb; font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    @media (max-width: 600px) {
+      main { padding: 24px 14px 36px; }
+      .summary { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Analisador de E-mail .eml</h1>
+    <p class="intro">Inspecione cabeçalhos, rota de recebimento, autenticação e partes MIME de uma mensagem.</p>
+    <div class="notice">O arquivo é processado localmente. Links e HTML do e-mail não são abertos nem executados; o conteúdo HTML é exibido como código.</div>
+
+    <div class="file-row">
+      <label for="file">Abrir arquivo .eml</label>
+      <input id="file" type="file" accept=".eml,message/rfc822">
+    </div>
+    <form id="form">
+      <label for="raw">Ou cole o conteúdo bruto do e-mail</label>
+      <textarea id="raw" spellcheck="false" autocomplete="off" placeholder="From: remetente@exemplo.com&#10;To: destinatario@exemplo.com&#10;Subject: Assunto&#10;..."></textarea>
+      <div class="actions">
+        <button class="primary" type="submit">Analisar e-mail</button>
+        <button id="sample" type="button">Carregar exemplo</button>
+        <button id="clear" type="reset">Limpar</button>
+      </div>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+    <section id="results" class="results" aria-live="polite" hidden>
+      <h2>Resumo</h2>
+      <dl id="summary" class="summary"></dl>
+      <h2>Todos os cabeçalhos</h2>
+      <div id="headers"></div>
+      <h2>Partes da mensagem</h2>
+      <div id="parts"></div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById("form");
+      const input = document.getElementById("raw");
+      const fileInput = document.getElementById("file");
+      const results = document.getElementById("results");
+      const error = document.getElementById("error");
+      const summary = document.getElementById("summary");
+      const headersOutput = document.getElementById("headers");
+      const partsOutput = document.getElementById("parts");
+      const sample = [
+        "From: Ana Exemplo <ana@exemplo.com>",
+        "To: Equipe <equipe@exemplo.net>",
+        "Date: Tue, 15 Apr 2025 10:30:00 -0300",
+        "Subject: Exemplo de análise",
+        "Message-ID: <exemplo-123@exemplo.com>",
+        "Authentication-Results: mx.exemplo.net; spf=pass; dkim=pass; dmarc=pass",
+        "Received: from mail.exemplo.com (mail.exemplo.com [192.0.2.10]) by mx.exemplo.net; Tue, 15 Apr 2025 13:30:00 +0000",
+        "MIME-Version: 1.0",
+        "Content-Type: multipart/alternative; boundary=\"parte-demo\"",
+        "",
+        "--parte-demo",
+        "Content-Type: text/plain; charset=\"utf-8\"",
+        "Content-Transfer-Encoding: quoted-printable",
+        "",
+        "Ol=C3=A1. Esta =C3=A9 uma mensagem de exemplo.",
+        "",
+        "--parte-demo",
+        "Content-Type: text/html; charset=\"utf-8\"",
+        "Content-Transfer-Encoding: quoted-printable",
+        "",
+        "<p>Ol=C3=A1. <a href=\"https://exemplo.invalid\">Link de exemplo</a></p>",
+        "--parte-demo--",
+        ""
+      ].join("\r\n");
+
+      function parseHeaders(raw) {
+        const unfolded = raw.replace(/\r?\n[ \t]+/g, " ");
+        const entries = [];
+        for (const line of unfolded.split(/\r?\n/)) {
+          const colon = line.indexOf(":");
+          if (colon <= 0) continue;
+          entries.push({
+            name: line.slice(0, colon).trim(),
+            value: line.slice(colon + 1).trim()
+          });
+        }
+        return entries;
+      }
+
+      function splitEntity(raw) {
+        const separator = /\r?\n\r?\n/.exec(raw);
+        if (!separator) return { headers: parseHeaders(raw), body: "" };
+        const headerText = raw.slice(0, separator.index);
+        return {
+          headers: parseHeaders(headerText),
+          body: raw.slice(separator.index + separator[0].length)
+        };
+      }
+
+      function getHeader(headers, name) {
+        return headers.filter((entry) => entry.name.toLowerCase() === name.toLowerCase()).map((entry) => entry.value);
+      }
+
+      function getParameter(value, name) {
+        const expression = new RegExp("(?:^|;)\\s*" + name + "\\s*=\\s*(?:\"([^\"]*)\"|([^;]*))", "i");
+        const match = expression.exec(value || "");
+        return match ? (match[1] ?? match[2].trim()) : "";
+      }
+
+      function contentType(headers) {
+        return getHeader(headers, "content-type")[0] || "text/plain";
+      }
+
+      function charsetOf(headers) {
+        return getParameter(contentType(headers), "charset") || "utf-8";
+      }
+
+      function decodeBytes(bytes, charset) {
+        try {
+          return new TextDecoder(charset).decode(bytes);
+        } catch {
+          return new TextDecoder("utf-8").decode(bytes);
+        }
+      }
+
+      function transferBytes(body, encoding) {
+        const normalized = (encoding || "").trim().toLowerCase();
+        if (normalized === "base64") {
+          const binary = atob(body.replace(/\s/g, ""));
+          return Uint8Array.from(binary, (character) => character.charCodeAt(0));
+        }
+        if (normalized === "quoted-printable") {
+          const bytes = [];
+          const source = body.replace(/=\r?\n/g, "");
+          for (let i = 0; i < source.length; i += 1) {
+            if (source[i] === "=" && /^[\da-f]{2}$/i.test(source.slice(i + 1, i + 3))) {
+              bytes.push(parseInt(source.slice(i + 1, i + 3), 16));
+              i += 2;
+            } else {
+              const code = source.charCodeAt(i);
+              if (code <= 255) bytes.push(code);
+              else bytes.push(...new TextEncoder().encode(source[i]));
+            }
+          }
+          return new Uint8Array(bytes);
+        }
+        return new TextEncoder().encode(body);
+      }
+
+      function decodeBody(body, headers) {
+        const encoding = getHeader(headers, "content-transfer-encoding")[0] || "";
+        return decodeBytes(transferBytes(body, encoding), charsetOf(headers));
+      }
+
+      function splitMultipart(body, boundary) {
+        if (!boundary) return [];
+        const delimiter = "--" + boundary;
+        const chunks = [];
+        let current = null;
+        for (const line of body.split(/\r?\n/)) {
+          const candidate = line.trimEnd();
+          if (candidate === delimiter || candidate === delimiter + "--") {
+            if (current !== null) chunks.push(current.join("\r\n").replace(/\r?\n$/, ""));
+            if (candidate === delimiter + "--") return chunks;
+            current = [];
+          } else if (current !== null) {
+            current.push(line);
+          }
+        }
+        if (current !== null && current.length) chunks.push(current.join("\r\n").replace(/\r?\n$/, ""));
+        return chunks;
+      }
+
+      function addField(container, label, value) {
+        const box = document.createElement("div");
+        box.className = "field";
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = value || "(ausente)";
+        if (!value) description.className = "empty";
+        box.append(term, description);
+        container.append(box);
+      }
+
+      function renderHeaders(headers) {
+        headersOutput.replaceChildren();
+        if (headers.length === 0) {
+          headersOutput.textContent = "Nenhum cabeçalho reconhecido.";
+          return;
+        }
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-wrap";
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+        const heading = document.createElement("tr");
+        for (const label of ["Cabeçalho", "Valor"]) {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          cell.textContent = label;
+          heading.append(cell);
+        }
+        head.append(heading);
+        const body = document.createElement("tbody");
+        for (const entry of headers) {
+          const row = document.createElement("tr");
+          const name = document.createElement("td");
+          const value = document.createElement("td");
+          name.textContent = entry.name;
+          value.textContent = entry.value;
+          row.append(name, value);
+          body.append(row);
+        }
+        table.append(head, body);
+        wrapper.append(table);
+        headersOutput.append(wrapper);
+      }
+
+      function renderPart(raw, depth, state) {
+        if (state.count >= 500) return;
+        state.count += 1;
+        const entity = splitEntity(raw);
+        const type = contentType(entity.headers);
+        const disposition = getHeader(entity.headers, "content-disposition")[0] || "";
+        const filename = getParameter(disposition, "filename") || getParameter(type, "name");
+        const isMultipart = type.toLowerCase().startsWith("multipart/");
+        const isAttachment = /(?:^|;)\s*attachment(?:;|$)/i.test(disposition) || Boolean(filename);
+
+        if (isMultipart && depth < 12) {
+          const boundary = getParameter(type, "boundary");
+          const children = splitMultipart(entity.body, boundary);
+          for (const child of children) renderPart(child, depth + 1, state);
+          return;
+        }
+
+        const card = document.createElement("article");
+        card.className = "part";
+        const heading = document.createElement("h3");
+        heading.textContent = isAttachment ? (filename || "Anexo") : type;
+        const meta = document.createElement("p");
+        meta.className = "part-meta";
+        const encoding = getHeader(entity.headers, "content-transfer-encoding")[0] || "7bit / não informado";
+        meta.textContent = `Tipo: ${type} · Transferência: ${encoding}${filename ? " · Nome: " + filename : ""}`;
+        card.append(heading, meta);
+
+        if (isAttachment || !type.toLowerCase().startsWith("text/")) {
+          const note = document.createElement("p");
+          note.className = "hint";
+          note.textContent = "Conteúdo binário não é aberto nem executado.";
+          card.append(note);
+        } else {
+          const content = document.createElement("pre");
+          try {
+            content.textContent = decodeBody(entity.body, entity.headers);
+          } catch {
+            content.textContent = "Não foi possível decodificar esta parte com a codificação informada.";
+          }
+          card.append(content);
+        }
+        partsOutput.append(card);
+      }
+
+      function analyze(raw) {
+        error.hidden = true;
+        results.hidden = true;
+        summary.replaceChildren();
+        headersOutput.replaceChildren();
+        partsOutput.replaceChildren();
+        if (!raw.trim()) {
+          error.textContent = "Selecione um arquivo ou cole o conteúdo de um e-mail.";
+          error.hidden = false;
+          return;
+        }
+
+        const entity = splitEntity(raw);
+        const fields = [
+          ["De", "From"],
+          ["Para", "To"],
+          ["Data", "Date"],
+          ["Assunto", "Subject"],
+          ["Responder para", "Reply-To"],
+          ["Return-Path", "Return-Path"],
+          ["Message-ID", "Message-ID"],
+          ["Autenticação", "Authentication-Results"]
+        ];
+        for (const [label, header] of fields) {
+          addField(summary, label, getHeader(entity.headers, header).join("\n"));
+        }
+        const received = getHeader(entity.headers, "Received");
+        addField(summary, "Saltos Received (mais recente primeiro)", received.length ? received.map((value, index) => `${index + 1}. ${value}`).join("\n\n") : "");
+        renderHeaders(entity.headers);
+        partsOutput.replaceChildren();
+        renderPart(raw, 0, { count: 0 });
+        if (partsOutput.childElementCount === 0) {
+          partsOutput.textContent = "Nenhuma parte MIME foi encontrada.";
+        }
+        results.hidden = false;
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        analyze(input.value);
+      });
+
+      fileInput.addEventListener("change", async () => {
+        const file = fileInput.files && fileInput.files[0];
+        if (!file) return;
+        try {
+          input.value = await file.text();
+          analyze(input.value);
+        } catch {
+          error.textContent = "Não foi possível ler o arquivo selecionado.";
+          error.hidden = false;
+          results.hidden = true;
+        }
+      });
+
+      document.getElementById("sample").addEventListener("click", () => {
+        input.value = sample;
+        analyze(input.value);
+      });
+
+      form.addEventListener("reset", () => {
+        results.hidden = true;
+        error.hidden = true;
+        summary.replaceChildren();
+        headersOutput.replaceChildren();
+        partsOutput.replaceChildren();
+        fileInput.value = "";
+      });
+    })();
+  </script>
+</body>
+</html>

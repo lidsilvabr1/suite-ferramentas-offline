@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Limpar e Contar Texto</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧹</text></svg>"><style>*{margin:0;padding:0;box-sizing:border-box;font-family:monospace}body{background:#1e1e1e;color:#d4d4d4;display:flex;flex-direction:column;height:100vh}textarea{flex:1;background:#1e1e1e;color:#d4d4d4;padding:30px;font-size:16px;border:none;outline:none;resize:none}.bar{background:#252526;padding:12px 30px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #333}button{background:#333;color:#fff;border:1px solid #555;padding:6px 14px;border-radius:6px;cursor:pointer}</style><textarea id="t" autofocus placeholder="Cole o texto aqui para limpar e contar..."></textarea><div class="bar"><span id="st">0 palavras | 0 caracteres</span><div><button onclick="t.value=t.value.replace(/\s+/g,' ').trim();u()">Limpar Quebras</button> <button onclick="navigator.clipboard.writeText(t.value)">Copiar Limpo</button></div></div><script>function u(){let v=t.value.trim();let w=v?v.split(/\s+/).length:0;st.textContent=w+' palavras | '+t.value.length+' caracteres'}t.oninput=u</script>
+</html>

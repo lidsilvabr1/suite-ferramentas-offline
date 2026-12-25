@@ -1,0 +1,161 @@
+{
+  "tools": [
+    {
+      "title": "Notas - Salvar",
+      "file": "tools/notas-salvar.html",
+      "size_kb": 4.6
+    },
+    {
+      "title": "Traduzir Notas",
+      "file": "tools/traduzir-notas.html",
+      "size_kb": 10.2
+    },
+    {
+      "title": "Identador de Scripts",
+      "file": "tools/identador-de-scripts.html",
+      "size_kb": 7.2
+    },
+    {
+      "title": "Gerador de QR Code",
+      "file": "tools/gerador-de-qr-code.html",
+      "size_kb": 4.2
+    },
+    {
+      "title": "Gerador de QR com Titulo",
+      "file": "tools/gerador-de-qr-com-titulo.html",
+      "size_kb": 6.4
+    },
+    {
+      "title": "Redimensionador Offline",
+      "file": "tools/redimensionador-offline.html",
+      "size_kb": 12.9
+    },
+    {
+      "title": "Marca d'água em Documentos",
+      "file": "tools/marca-d-agua-em-documentos.html",
+      "size_kb": 15.3
+    },
+    {
+      "title": "Player de Aulas",
+      "file": "tools/player-de-aulas.html",
+      "size_kb": 22.1
+    },
+    {
+      "title": "Gerador de Documentos",
+      "file": "tools/gerador-de-documentos.html",
+      "size_kb": 23.7
+    },
+    {
+      "title": "Gerar Docs 2.0",
+      "file": "tools/gerar-docs-2-0.html",
+      "size_kb": 45.1
+    },
+    {
+      "title": "Player de Aulas 2.0",
+      "file": "tools/player-de-aulas-2-0.html",
+      "size_kb": 23.5
+    },
+    {
+      "title": "Comparador de Texto (Diff)",
+      "file": "tools/comparador-de-texto-diff.html",
+      "size_kb": 17.7
+    },
+    {
+      "title": "Mapa Mental & Fluxograma",
+      "file": "tools/mapa-mental-fluxograma.html",
+      "size_kb": 17.0
+    },
+    {
+      "title": "Sandbox HTML/CSS/JS",
+      "file": "tools/sandbox-html-css-js.html",
+      "size_kb": 16.8
+    },
+    {
+      "title": "Gerador de Links de Conversa",
+      "file": "tools/gerador-de-links-de-conversa.html",
+      "size_kb": 18.5
+    },
+    {
+      "title": "CPF • CNPJ • PIS",
+      "file": "tools/cpf-cnpj-pis.html",
+      "size_kb": 16.6
+    },
+    {
+      "title": "Canivete PDF local",
+      "file": "tools/canivete-pdf-local.html",
+      "size_kb": 460.1
+    },
+    {
+      "title": "Analisador de URLs",
+      "file": "tools/analisador-de-urls.html",
+      "size_kb": 8.0
+    },
+    {
+      "title": "Analisador de E-mail .eml",
+      "file": "tools/analisador-de-e-mail-eml.html",
+      "size_kb": 16.3
+    },
+    {
+      "title": "DevSuite Local",
+      "file": "tools/devsuite-local.html",
+      "size_kb": 10.2
+    },
+    {
+      "title": "CalcSuite Local",
+      "file": "tools/calcsuite-local.html",
+      "size_kb": 9.3
+    },
+    {
+      "title": "SecSuite Local",
+      "file": "tools/secsuite-local.html",
+      "size_kb": 9.6
+    },
+    {
+      "title": "Som Ambiente (Foco)",
+      "file": "tools/som-ambiente-foco.html",
+      "size_kb": 1.5
+    },
+    {
+      "title": "Leitura Rápida (RSVP)",
+      "file": "tools/leitura-rapida-rsvp.html",
+      "size_kb": 3.0
+    },
+    {
+      "title": "Rascunho Livre",
+      "file": "tools/rascunho-livre.html",
+      "size_kb": 1.2
+    },
+    {
+      "title": "Limpar e Contar Texto",
+      "file": "tools/limpar-e-contar-texto.html",
+      "size_kb": 1.3
+    },
+    {
+      "title": "Lista de Tarefas",
+      "file": "tools/lista-de-tarefas.html",
+      "size_kb": 1.5
+    },
+    {
+      "title": "JSON Formatter",
+      "file": "tools/json-formatter.html",
+      "size_kb": 2.2
+    }
+  ],
+  "bookmarklets": [
+    {
+      "title": "Gerar QRCod",
+      "file": "bookmarklets/gerar-qrcod.js",
+      "size_kb": 7.2
+    },
+    {
+      "title": "Extrator",
+      "file": "bookmarklets/extrator.js",
+      "size_kb": 5.1
+    },
+    {
+      "title": "Calculadora",
+      "file": "bookmarklets/calculadora.js",
+      "size_kb": 3.0
+    }
+  ]
+}

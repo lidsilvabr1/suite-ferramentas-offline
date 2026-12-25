@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lista de Tarefas</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✅</text></svg>"><style>*{margin:0;padding:0;box-sizing:border-box;font-family:monospace}body{background:#1e1e1e;color:#d4d4d4;padding:30px}input{width:100%;max-width:600px;background:#252526;color:#fff;border:1px solid #444;padding:12px;font-size:16px;border-radius:6px;outline:none;margin-bottom:20px}li{list-style:none;padding:8px 0;font-size:16px;cursor:pointer;display:flex;align-items:center;gap:10px}.done{text-decoration:line-through;color:#777}button{position:fixed;bottom:20px;right:20px;background:#333;color:#d4d4d4;border:1px solid #555;padding:8px 14px;border-radius:6px;cursor:pointer}</style><input id="i" autofocus placeholder="Nova tarefa + Enter..."><ul id="l"></ul><button onclick="s()">Salvar .md</button><script>let tasks=[];i.onkeydown=e=>{if(e.key==='Enter'&&i.value.trim()){tasks.push({t:i.value.trim(),d:false});i.value='';r()}};function r(){l.innerHTML=tasks.map((x,idx)=>`<li class="${x.d?'done':''}" onclick="tasks[${idx}].d=!tasks[${idx}].d;r()">[${x.d?'x':' '}] ${x.t}</li>`).join('')}function s(){let md=tasks.map(x=>`- [${x.d?'x':' '}] ${x.t}`).join('\n')+'\n';let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='tarefas.md';a.click()}</script>
+</html>

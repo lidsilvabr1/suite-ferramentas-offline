@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Analisador de URLs</title><link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔎</text></svg>">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #111827;
+      color: #e5e7eb;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; }
+    main { width: min(900px, 100%); margin: 0 auto; padding: 32px 20px 48px; }
+    h1 { margin: 0; font-size: clamp(1.6rem, 5vw, 2.2rem); }
+    .intro { margin: 8px 0 24px; color: #aab4c5; }
+    .notice {
+      margin-bottom: 20px; padding: 12px 14px; border: 1px solid #245b50;
+      border-radius: 10px; background: #102b29; color: #b8eee2; font-size: .92rem;
+    }
+    label { display: block; margin-bottom: 8px; font-weight: 650; }
+    textarea {
+      display: block; width: 100%; min-height: 112px; resize: vertical;
+      padding: 13px 14px; border: 1px solid #3b4658; border-radius: 10px;
+      background: #0b1220; color: #f3f4f6; font: 14px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    textarea:focus, button:focus-visible { outline: 2px solid #60a5fa; outline-offset: 2px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 18px; }
+    button {
+      padding: 9px 14px; border: 1px solid #46546a; border-radius: 8px;
+      background: #263449; color: #f9fafb; font: inherit; font-weight: 600; cursor: pointer;
+    }
+    button:hover { background: #33445e; }
+    button.primary { border-color: #2563eb; background: #1d4ed8; }
+    button.primary:hover { background: #2563eb; }
+    .error { margin: 12px 0; color: #fca5a5; }
+    .results { margin-top: 22px; }
+    .results[hidden], .error[hidden] { display: none; }
+    h2 { margin: 24px 0 10px; font-size: 1.1rem; }
+    .grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .field { min-width: 0; padding: 12px; border: 1px solid #303b4d; border-radius: 9px; background: #182232; }
+    .field dt { margin-bottom: 6px; color: #9caec5; font-size: .82rem; font-weight: 650; }
+    .field dd { margin: 0; overflow-wrap: anywhere; font: 14px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .empty { color: #8491a5; font-style: italic; }
+    .table-wrap { overflow-x: auto; border: 1px solid #303b4d; border-radius: 9px; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid #303b4d; overflow-wrap: anywhere; }
+    th { color: #b8c4d6; background: #182232; font-size: .85rem; }
+    tr:last-child td { border-bottom: 0; }
+    td { font: 13px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .hint { color: #9caec5; font-size: .88rem; }
+    @media (max-width: 560px) {
+      main { padding: 24px 14px 36px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Analisador de URLs</h1>
+    <p class="intro">Inspecione os componentes de um endereço sem acessá-lo.</p>
+    <div class="notice">Tudo é analisado localmente nesta página. O endereço não é aberto, consultado nem enviado pela rede.</div>
+
+    <form id="form">
+      <label for="url">URL para analisar</label>
+      <textarea id="url" name="url" spellcheck="false" autocomplete="off" placeholder="https://usuario:senha@exemplo.com:8443/caminho/pagina?busca=teste&amp;pagina=2#secao" required></textarea>
+      <div class="actions">
+        <button class="primary" type="submit">Analisar URL</button>
+        <button id="sample" type="button">Exemplo</button>
+        <button id="clear" type="reset">Limpar</button>
+      </div>
+    </form>
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="results" class="results" aria-live="polite" hidden>
+      <h2>Componentes</h2>
+      <dl id="components" class="grid"></dl>
+      <p id="credentials-note" class="hint" hidden>Esta URL contém credenciais na parte de usuário. Elas não são exibidas nos resultados.</p>
+      <h2>Parâmetros da consulta</h2>
+      <div id="query-output"></div>
+    </section>
+  </main>
+  <script>
+    (() => {
+      const form = document.getElementById("form");
+      const input = document.getElementById("url");
+      const results = document.getElementById("results");
+      const error = document.getElementById("error");
+      const components = document.getElementById("components");
+      const queryOutput = document.getElementById("query-output");
+      const credentialsNote = document.getElementById("credentials-note");
+      const emptyLabel = "(vazio)";
+      const fields = [
+        ["Esquema", "protocol"],
+        ["Domínio", "hostname"],
+        ["Porta", "port"],
+        ["Caminho", "pathname"],
+        ["Consulta completa", "search"],
+        ["Fragmento", "hash"]
+      ];
+
+      function showValue(value) {
+        return value || emptyLabel;
+      }
+
+      function addComponent(label, value) {
+        const box = document.createElement("div");
+        box.className = "field";
+        const term = document.createElement("dt");
+        term.textContent = label;
+        const description = document.createElement("dd");
+        description.textContent = showValue(value);
+        if (!value) description.className = "empty";
+        box.append(term, description);
+        components.append(box);
+      }
+
+      function renderQuery(params) {
+        queryOutput.replaceChildren();
+        if ([...params].length === 0) {
+          const message = document.createElement("p");
+          message.className = "hint";
+          message.textContent = "Nenhum parâmetro de consulta.";
+          queryOutput.append(message);
+          return;
+        }
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "table-wrap";
+        const table = document.createElement("table");
+        const head = document.createElement("thead");
+        const headerRow = document.createElement("tr");
+        for (const text of ["Nome", "Valor"]) {
+          const cell = document.createElement("th");
+          cell.scope = "col";
+          cell.textContent = text;
+          headerRow.append(cell);
+        }
+        head.append(headerRow);
+        const body = document.createElement("tbody");
+        for (const [name, value] of params) {
+          const row = document.createElement("tr");
+          const nameCell = document.createElement("td");
+          const valueCell = document.createElement("td");
+          nameCell.textContent = name || emptyLabel;
+          valueCell.textContent = value || emptyLabel;
+          row.append(nameCell, valueCell);
+          body.append(row);
+        }
+        table.append(head, body);
+        wrapper.append(table);
+        queryOutput.append(wrapper);
+      }
+
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        error.hidden = true;
+        results.hidden = true;
+        components.replaceChildren();
+        queryOutput.replaceChildren();
+
+        try {
+          const parsed = new URL(input.value.trim());
+          for (const [label, property] of fields) {
+            addComponent(label, parsed[property]);
+          }
+          credentialsNote.hidden = !(parsed.username || parsed.password);
+          renderQuery(parsed.searchParams);
+          results.hidden = false;
+        } catch {
+          error.textContent = "URL inválida. Informe um endereço completo, incluindo o esquema (por exemplo, https://).";
+          error.hidden = false;
+        }
+      });
+
+      document.getElementById("sample").addEventListener("click", () => {
+        input.value = "https://usuario:senha@exemplo.com:8443/caminho/pagina?busca=teste&pagina=2&pagina=3#secao";
+        input.focus();
+      });
+
+      form.addEventListener("reset", () => {
+        results.hidden = true;
+        error.hidden = true;
+        components.replaceChildren();
+        queryOutput.replaceChildren();
+      });
+    })();
+  </script>
+</body>
+</html>
